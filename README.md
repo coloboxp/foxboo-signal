@@ -1,9 +1,32 @@
 # FoxBoo Signal
 
-FoxBoo Signal is a local-first research and creative intelligence pipeline.
-It collects allowed market, social, review, and competitor signals, turns them
-into evidence-backed insights, and exposes the workflow through a CLI and MCP
-server.
+<p align="center">
+  <img src="assets/foxboo-signal-hero.png" alt="FoxBoo Signal detecting viral signals across Instagram, TikTok, YouTube, and Facebook" width="720">
+</p>
+
+FoxBoo Signal is a local-first research and creative intelligence pipeline for
+finding useful social, market, review, and competitor signals without handing
+the workflow to a hosted black box.
+
+It helps you collect allowed source data, normalize it, extract evidence-backed
+insights, track viral and pre-viral trends, trace likely origins, and turn the
+result into reports, graphs, prompts, and a dashboard workspace. The same
+processed data is exposed through a CLI and MCP server so local agents can work
+from stored evidence instead of raw chat context.
+
+## What It Does
+
+- Imports CSV, JSON, Markdown, URL queues, and approved source snapshots.
+- Pulls only from reviewed public or official API paths, with source collectors
+  disabled by default until credentials and feature flags are configured.
+- Extracts pains, desires, objections, claims, risks, topics, entities,
+  creators, tags, sounds, URLs, locations, and relationship hints.
+- Scores niche opportunities, viral signals, and pre-viral candidates with
+  traceable components.
+- Builds evidence tables, Markdown reports, NetworkX graphs, source snapshots,
+  and media prompt packs.
+- Provides a Typer CLI, FastMCP server, and Streamlit dashboard over the same
+  local SQLite database.
 
 This repo is implemented module by module. The current implementation covers
 the non-LLM MVP path: local storage, manual imports, safe public-source
