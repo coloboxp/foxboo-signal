@@ -1,0 +1,78 @@
+[project]
+name = "foxboo-signal"
+version = "0.1.0"
+description = "Local-first market/social/review analytics and creative intelligence pipeline"
+requires-python = ">=3.11"
+dependencies = [
+  "httpx>=0.28.1",
+  "jsonschema>=4.26.0",
+  "mcp>=1.27.0",
+  "networkx>=3.6.1",
+  "pydantic>=2.13.4",
+  "python-dotenv>=1.2.2",
+  "rich>=15.0.0",
+  "typer>=0.25.1"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.0.3",
+  "pytest-cov>=7.1.0",
+  "ruff>=0.15.12"
+]
+config = [
+  "pydantic>=2.13.4",
+  "python-dotenv>=1.2.2"
+]
+storage = [
+  "duckdb>=1.5.2",
+  "pandas>=3.0.2"
+]
+collectors = [
+  "beautifulsoup4>=4.14.3",
+  "facebook-business>=25.0.1",
+  "google-api-python-client>=2.196.0",
+  "httpx>=0.28.1",
+  "lxml>=6.1.0",
+  "playwright>=1.59.0",
+  "praw>=7.8.1",
+  "pytrends>=4.9.2",
+  "scrapy>=2.15.2"
+]
+x = [
+  "tweepy>=4.16.0"
+]
+analytics = [
+  "networkx>=3.6.1",
+  "sentence-transformers>=5.4.1",
+  "scikit-learn>=1.8.0",
+  "bertopic>=0.17.4",
+  "vaderSentiment>=3.3.2"
+]
+mcp = [
+  "mcp>=1.27.0"
+]
+dashboard = [
+  "streamlit>=1.57.0"
+]
+media = [
+  "websocket-client>=1.9.0"
+]
+
+[build-system]
+requires = ["setuptools>=80.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.scripts]
+foxboo-signal = "foxboo_signal.cli:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]

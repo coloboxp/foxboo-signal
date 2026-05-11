@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "foxboo-signal": {
+      "command": "/ABSOLUTE/PATH/TO/foxboo-signal/.venv/bin/python",
+      "args": [
+        "-m",
+        "foxboo_signal.mcp_server"
+      ],
+      "env": {
+        "FOXBOO_SIGNAL_HOME": "/ABSOLUTE/PATH/TO/.foxboo-signal",
+        "FOXBOO_SIGNAL_LLM_PROVIDER": "omlx_openai",
+        "OMLX_OPENAI_BASE_URL": "http://localhost:8000/v1",
+        "OMLX_MODEL": "your-local-mlx-model"
+      }
+    }
+  }
+}

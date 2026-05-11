@@ -1,0 +1,934 @@
+{
+  "server_name": "foxboo-signal",
+  "version": "0.1",
+  "response_shape": {
+    "ok": "boolean",
+    "job_id": "string|null",
+    "project_id": "string|null",
+    "result": "object|null",
+    "warnings": "array",
+    "errors": "array"
+  },
+  "security_constraints": {
+    "paths": {
+      "applies_to_fields": [
+        "path",
+        "path_or_payload",
+        "output.path"
+      ],
+      "allow_absolute_paths": false,
+      "allowed_roots": [
+        "project_imports_dir",
+        "project_exports_dir"
+      ],
+      "block_path_traversal": true,
+      "block_symlinks_outside_root": true,
+      "max_file_size_mb": 50
+    },
+    "urls": {
+      "applies_to_fields": [
+        "url",
+        "urls"
+      ],
+      "allowed_schemes": [
+        "https"
+      ],
+      "reject_localhost": true,
+      "reject_private_networks": true,
+      "reject_link_local": true,
+      "reject_cloud_metadata_hosts": true,
+      "follow_redirects": false,
+      "require_url_safety_validator": true
+    },
+    "payloads": {
+      "max_json_payload_mb": 10,
+      "max_array_items": 1000,
+      "reject_unbounded_output": true
+    },
+    "secrets": {
+      "never_accept_raw_secret_values_in_tool_input": true,
+      "credential_source": ".env",
+      "redact_env_values_in_errors": true
+    }
+  },
+  "resource_limits": {
+    "default_limit": 25,
+    "max_limit": 100,
+    "preview_chars": 360,
+    "source_text_wrapper": "untrusted_source_data",
+    "paginated_resource_templates": [
+      "foxboo-signal://projects/{project_id}/content/{offset}/{limit}",
+      "foxboo-signal://projects/{project_id}/evidence/{offset}/{limit}",
+      "foxboo-signal://projects/{project_id}/graph/nodes/{offset}/{limit}",
+      "foxboo-signal://projects/{project_id}/graph/edges/{offset}/{limit}"
+    ]
+  },
+  "tools": [
+    {
+      "name": "create_project",
+      "module": "M02",
+      "description": "Create a research project.",
+      "input": {
+        "name": "string",
+        "category": "string|null",
+        "country": "string|null",
+        "target_audience": "string|null",
+        "brand_rules": "object|null",
+        "claim_rules": "object|null",
+        "scoring_weights": "object|null"
+      },
+      "output": {
+        "project_id": "string"
+      }
+    },
+    {
+      "name": "list_projects",
+      "module": "M02",
+      "description": "List projects.",
+      "input": {},
+      "output": {
+        "projects": "array"
+      }
+    },
+    {
+      "name": "get_project",
+      "module": "M02",
+      "description": "Get project metadata and current status.",
+      "input": {
+        "project_id": "string"
+      },
+      "output": {
+        "project": "object",
+        "counts": "object"
+      }
+    },
+    {
+      "name": "project_status",
+      "module": "M02",
+      "description": "Get project pipeline status and counts.",
+      "input": {
+        "project_id": "string"
+      },
+      "output": {
+        "status": "object",
+        "counts": "object",
+        "recent_jobs": "array"
+      }
+    },
+    {
+      "name": "scan_niche",
+      "module": "surface",
+      "description": "Run a bounded create/import/pull/analyze/report scan without unsafe source scraping.",
+      "input": {
+        "project_id": "string|null",
+        "project_name": "string|null",
+        "category": "string|null",
+        "country": "string|null",
+        "target_audience": "string|null",
+        "import_paths": "array|null",
+        "url_list": "array|null",
+        "source_name": "string|null",
+        "social_source": "string|null",
+        "provider": "string|null",
+        "query": "string|null",
+        "max_results": "integer",
+        "since": "string|null",
+        "until": "string|null",
+        "cursor": "string|null",
+        "run_viral": "boolean",
+        "viral_bucket": "string"
+      },
+      "output": {
+        "job_id": "string",
+        "project_id": "string",
+        "project": "object",
+        "imports": "array",
+        "url_queue": "object|null",
+        "social_pull": "object|null",
+        "provider_pull": "object|null",
+        "analysis": "object",
+        "viral": "object|null",
+        "report": "object",
+        "counts": "object",
+        "child_job_ids": "array"
+      }
+    },
+    {
+      "name": "list_source_connections",
+      "module": "M04",
+      "description": "List redacted source connection readiness for the local dashboard and MCP clients.",
+      "input": {},
+      "output": {
+        "connections": "array"
+      }
+    },
+    {
+      "name": "test_source_connection",
+      "module": "M04",
+      "description": "Check one source connection without exposing secret values or making social login calls.",
+      "input": {
+        "source_name": "string"
+      },
+      "output": {
+        "source": "object",
+        "warnings": "array"
+      }
+    },
+    {
+      "name": "import_csv",
+      "module": "M03",
+      "description": "Import source rows from CSV file.",
+      "input": {
+        "project_id": "string",
+        "path": "string",
+        "source_name": "string|null",
+        "mapping": "object|null"
+      },
+      "output": {
+        "raw_items_created": "integer",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "errors": "array"
+      }
+    },
+    {
+      "name": "import_json",
+      "module": "M03",
+      "description": "Import source rows from JSON file.",
+      "input": {
+        "project_id": "string",
+        "path": "string",
+        "source_name": "string|null",
+        "mapping": "object|null"
+      },
+      "output": {
+        "raw_items_created": "integer",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "errors": "array"
+      }
+    },
+    {
+      "name": "import_markdown",
+      "module": "M03",
+      "description": "Import one markdown document as source content.",
+      "input": {
+        "project_id": "string",
+        "path": "string",
+        "source_name": "string|null",
+        "metadata": "object|null"
+      },
+      "output": {
+        "raw_items_created": "integer",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "errors": "array"
+      }
+    },
+    {
+      "name": "import_url_list",
+      "module": "M03",
+      "description": "Import list of URLs to collect later.",
+      "input": {
+        "project_id": "string",
+        "urls": "array",
+        "source_name": "string|null"
+      },
+      "output": {
+        "raw_items_created": "integer",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "errors": "array"
+      }
+    },
+    {
+      "name": "collect_webpage",
+      "module": "M04",
+      "description": "Collect a public web page if allowed by config.",
+      "input": {
+        "project_id": "string",
+        "url": "string",
+        "source_name": "string|null"
+      },
+      "output": {
+        "raw_item_id": "string",
+        "content_item_id": "string|null"
+      }
+    },
+    {
+      "name": "collect_product_page",
+      "module": "M04",
+      "description": "Collect/extract product details from a public product URL.",
+      "input": {
+        "project_id": "string",
+        "url": "string"
+      },
+      "output": {
+        "product": "object",
+        "raw_item_id": "string"
+      }
+    },
+    {
+      "name": "collect_youtube",
+      "module": "M04",
+      "description": "Collect YouTube videos through official API when configured.",
+      "input": {
+        "project_id": "string",
+        "query": "string",
+        "max_results": "integer",
+        "published_after": "string|null",
+        "region_code": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "raw_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null"
+      }
+    },
+    {
+      "name": "collect_youtube_comments",
+      "module": "M04",
+      "description": "Collect comments for a YouTube video through official API when configured.",
+      "input": {
+        "project_id": "string",
+        "video_id": "string",
+        "max_results": "integer"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "raw_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null"
+      }
+    },
+    {
+      "name": "collect_reddit",
+      "module": "M04",
+      "description": "Collect Reddit posts/comments through official API when configured.",
+      "input": {
+        "project_id": "string",
+        "query": "string",
+        "subreddits": "array|null",
+        "max_results": "integer",
+        "time_window": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "raw_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null"
+      }
+    },
+    {
+      "name": "collect_google_trends",
+      "module": "M04",
+      "description": "Collect or import trend signals for keywords.",
+      "input": {
+        "project_id": "string",
+        "keywords": "array",
+        "geo": "string|null",
+        "timeframe": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "raw_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null"
+      }
+    },
+    {
+      "name": "collect_tiktok_snapshot",
+      "module": "M04",
+      "description": "Import a TikTok Creative Center snapshot collected manually or from allowed public pages.",
+      "input": {
+        "project_id": "string",
+        "path_or_payload": "string|object",
+        "snapshot_type": "string"
+      },
+      "output": {
+        "items_created": "integer",
+        "raw_items_created": "integer",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "errors": "array"
+      }
+    },
+    {
+      "name": "collect_instagram_graph",
+      "module": "M04",
+      "description": "Collect Instagram media through approved Instagram Graph API credentials from local .env.",
+      "input": {
+        "project_id": "string",
+        "business_account_id": "string|null",
+        "query": "string|null",
+        "hashtag_ids": "array|null",
+        "max_results": "integer",
+        "since": "string|null",
+        "until": "string|null",
+        "cursor": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null",
+        "raw_items_created": "integer"
+      }
+    },
+    {
+      "name": "collect_instagram_hashtag_media",
+      "module": "M04",
+      "description": "Collect Instagram hashtag media through approved Graph API access.",
+      "input": {
+        "project_id": "string",
+        "hashtag_ids": "array",
+        "business_account_id": "string|null",
+        "max_results": "integer",
+        "since": "string|null",
+        "until": "string|null",
+        "cursor": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null",
+        "raw_items_created": "integer"
+      }
+    },
+    {
+      "name": "collect_tiktok_research",
+      "module": "M04",
+      "description": "Collect TikTok Research API videos when approved credentials exist.",
+      "input": {
+        "project_id": "string",
+        "query": "string",
+        "max_count": "integer",
+        "start_date": "string|null",
+        "end_date": "string|null",
+        "region_codes": "array|null",
+        "cursor": "string|null",
+        "search_id": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null",
+        "raw_items_created": "integer"
+      }
+    },
+    {
+      "name": "collect_facebook_graph",
+      "module": "M04",
+      "description": "Collect Facebook Page posts through approved Graph API credentials from local .env.",
+      "input": {
+        "project_id": "string",
+        "page_ids": "array|null",
+        "query": "string|null",
+        "max_results": "integer",
+        "since": "string|null",
+        "until": "string|null",
+        "cursor": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null",
+        "raw_items_created": "integer"
+      }
+    },
+    {
+      "name": "collect_meta_content_library",
+      "module": "M04",
+      "description": "Return a job-backed guard for Meta Content Library until the approved endpoint adapter is implemented.",
+      "input": {
+        "project_id": "string",
+        "query": "string",
+        "max_results": "integer",
+        "since": "string|null",
+        "until": "string|null",
+        "cursor": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null",
+        "raw_items_created": "integer"
+      }
+    },
+    {
+      "name": "collect_x_recent_search",
+      "module": "M04",
+      "description": "Collect X recent search results through Tweepy and official API credentials from local .env.",
+      "input": {
+        "project_id": "string",
+        "query": "string",
+        "max_results": "integer",
+        "start_time": "string|null",
+        "end_time": "string|null",
+        "next_token": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null",
+        "raw_items_created": "integer"
+      }
+    },
+    {
+      "name": "normalize_project",
+      "module": "M05",
+      "description": "Normalize raw items into content items.",
+      "input": {
+        "project_id": "string",
+        "limit": "integer|null"
+      },
+      "output": {
+        "normalized": "integer",
+        "skipped": "integer",
+        "errors": "array"
+      }
+    },
+    {
+      "name": "analyze_project",
+      "module": "M12",
+      "description": "Run the full local analysis pipeline after imports or source pulls.",
+      "input": {
+        "project_id": "string"
+      },
+      "output": {
+        "job_id": "string",
+        "result": "object"
+      }
+    },
+    {
+      "name": "dedupe_project",
+      "module": "M05",
+      "description": "Run exact and fuzzy dedupe.",
+      "input": {
+        "project_id": "string"
+      },
+      "output": {
+        "duplicate_groups": "integer",
+        "items_grouped": "integer"
+      }
+    },
+    {
+      "name": "extract_insights",
+      "module": "M06",
+      "description": "Extract pains, desires, objections, claims, risks, and hook patterns.",
+      "input": {
+        "project_id": "string",
+        "insight_types": "array|null",
+        "limit": "integer|null"
+      },
+      "output": {
+        "insights_created": "integer"
+      }
+    },
+    {
+      "name": "cluster_topics",
+      "module": "M07",
+      "description": "Cluster content into topics.",
+      "input": {
+        "project_id": "string",
+        "num_topics": "integer|null"
+      },
+      "output": {
+        "topics_created": "integer"
+      }
+    },
+    {
+      "name": "build_social_graph",
+      "module": "M08",
+      "description": "Build and score graph from content, entities, topics, and hashtags.",
+      "input": {
+        "project_id": "string",
+        "graph_type": "string"
+      },
+      "output": {
+        "nodes": "integer",
+        "edges": "integer",
+        "top_nodes": "array"
+      }
+    },
+    {
+      "name": "score_opportunities",
+      "module": "M09",
+      "description": "Score opportunity targets using configured weights.",
+      "input": {
+        "project_id": "string",
+        "target_type": "string|null"
+      },
+      "output": {
+        "scores_created": "integer",
+        "top_scores": "array"
+      }
+    },
+    {
+      "name": "generate_niche_report",
+      "module": "M09",
+      "description": "Generate evidence-backed niche opportunity report.",
+      "input": {
+        "project_id": "string",
+        "title": "string|null"
+      },
+      "output": {
+        "report_id": "string",
+        "markdown_preview": "string"
+      }
+    },
+    {
+      "name": "generate_review_mining_report",
+      "module": "M09",
+      "description": "Generate buyer pain/desire/objection report.",
+      "input": {
+        "project_id": "string",
+        "product_name": "string|null"
+      },
+      "output": {
+        "report_id": "string",
+        "markdown_preview": "string"
+      }
+    },
+    {
+      "name": "generate_competitor_teardown",
+      "module": "M09",
+      "description": "Generate competitor claims/hooks/gaps teardown.",
+      "input": {
+        "project_id": "string",
+        "competitors": "array|null"
+      },
+      "output": {
+        "report_id": "string",
+        "markdown_preview": "string"
+      }
+    },
+    {
+      "name": "generate_weekly_radar",
+      "module": "M09",
+      "description": "Generate weekly trend and competitor radar.",
+      "input": {
+        "project_id": "string",
+        "week_start": "string|null"
+      },
+      "output": {
+        "report_id": "string",
+        "markdown_preview": "string"
+      }
+    },
+    {
+      "name": "generate_creative_brief",
+      "module": "M09",
+      "description": "Generate creative brief from insights.",
+      "input": {
+        "project_id": "string",
+        "insight_ids": "array|null",
+        "format": "string|null"
+      },
+      "output": {
+        "report_id": "string",
+        "brief": "object"
+      }
+    },
+    {
+      "name": "generate_hook_bank",
+      "module": "M09",
+      "description": "Generate hook bank from insights.",
+      "input": {
+        "project_id": "string",
+        "insight_ids": "array|null",
+        "count": "integer|null"
+      },
+      "output": {
+        "hooks": "array"
+      }
+    },
+    {
+      "name": "generate_ugc_scripts",
+      "module": "M09",
+      "description": "Generate UGC scripts from evidence-backed creative brief.",
+      "input": {
+        "project_id": "string",
+        "brief_id": "string|null",
+        "count": "integer|null"
+      },
+      "output": {
+        "scripts": "array"
+      }
+    },
+    {
+      "name": "generate_storyboard",
+      "module": "M09",
+      "description": "Generate storyboard and shot list.",
+      "input": {
+        "project_id": "string",
+        "script_id": "string|null",
+        "script_text": "string|null"
+      },
+      "output": {
+        "storyboard": "object"
+      }
+    },
+    {
+      "name": "generate_media_prompt_pack",
+      "module": "M13",
+      "description": "Generate image/video prompts for external media tools.",
+      "input": {
+        "project_id": "string",
+        "brief_id": "string|null",
+        "style_rules": "object|null"
+      },
+      "output": {
+        "prompt_pack": "object"
+      }
+    },
+    {
+      "name": "list_provider_adapters",
+      "module": "M15",
+      "description": "List paid provider adapter readiness without exposing secret values.",
+      "input": {},
+      "output": {
+        "providers": "array"
+      }
+    },
+    {
+      "name": "collect_provider_signals",
+      "module": "M15",
+      "description": "Collect paid social-listening provider mentions through configured local env credentials.",
+      "input": {
+        "project_id": "string",
+        "provider": "string",
+        "query": "string",
+        "max_results": "integer",
+        "since": "string|null",
+        "until": "string|null",
+        "cursor": "string|null"
+      },
+      "output": {
+        "job_id": "string",
+        "content_items_created": "integer",
+        "raw_items_created": "integer",
+        "skipped_existing": "integer",
+        "has_next_cursor": "boolean",
+        "cursor_fingerprint": "string|null",
+        "snapshot_id": "string|null"
+      }
+    },
+    {
+      "name": "create_watchlist",
+      "module": "M15",
+      "description": "Create or update a watchlist used to boost tracked viral candidates.",
+      "input": {
+        "project_id": "string",
+        "name": "string",
+        "watchlist_type": "string",
+        "values": "array",
+        "active": "boolean"
+      },
+      "output": {
+        "watchlist": "object"
+      }
+    },
+    {
+      "name": "list_watchlists",
+      "module": "M15",
+      "description": "List project watchlists.",
+      "input": {
+        "project_id": "string",
+        "active_only": "boolean"
+      },
+      "output": {
+        "watchlists": "array"
+      }
+    },
+    {
+      "name": "create_viral_schedule",
+      "module": "M15",
+      "description": "Create or update a local viral pipeline schedule.",
+      "input": {
+        "project_id": "string",
+        "name": "string",
+        "interval_seconds": "integer",
+        "bucket": "string",
+        "graph_type": "string",
+        "active": "boolean",
+        "next_run_at": "string|null"
+      },
+      "output": {
+        "schedule": "object"
+      }
+    },
+    {
+      "name": "list_viral_schedules",
+      "module": "M15",
+      "description": "List local viral pipeline schedules.",
+      "input": {
+        "project_id": "string"
+      },
+      "output": {
+        "schedules": "array"
+      }
+    },
+    {
+      "name": "run_due_viral_schedules",
+      "module": "M15",
+      "description": "Run due local viral schedules once.",
+      "input": {
+        "now": "string|null",
+        "limit": "integer"
+      },
+      "output": {
+        "due_count": "integer",
+        "runs": "array"
+      }
+    },
+    {
+      "name": "extract_features",
+      "module": "M15",
+      "description": "Extract first-class viral features from stored content items.",
+      "input": {
+        "project_id": "string",
+        "limit": "integer|null"
+      },
+      "output": {
+        "items_processed": "integer",
+        "features_created": "integer",
+        "entities_created": "integer",
+        "relations_created": "integer"
+      }
+    },
+    {
+      "name": "detect_trends",
+      "module": "M15",
+      "description": "Generate trend candidates and compute time-window trend observations.",
+      "input": {
+        "project_id": "string",
+        "bucket": "string"
+      },
+      "output": {
+        "candidates": "object",
+        "observations": "object"
+      }
+    },
+    {
+      "name": "trace_origins",
+      "module": "M15",
+      "description": "Trace earliest observed and relation-backed trend origins.",
+      "input": {
+        "project_id": "string"
+      },
+      "output": {
+        "origins_created": "integer"
+      }
+    },
+    {
+      "name": "build_propagation_graph",
+      "module": "M15",
+      "description": "Build a directed propagation graph for viral trend candidates.",
+      "input": {
+        "project_id": "string",
+        "graph_type": "string"
+      },
+      "output": {
+        "nodes": "integer",
+        "edges": "integer",
+        "top_nodes": "array"
+      }
+    },
+    {
+      "name": "score_viral_trends",
+      "module": "M15",
+      "description": "Score viral and pre-viral trend candidates.",
+      "input": {
+        "project_id": "string"
+      },
+      "output": {
+        "scores_created": "integer",
+        "top_scores": "array"
+      }
+    },
+    {
+      "name": "run_viral_pipeline",
+      "module": "M15",
+      "description": "Run the full M15 viral intelligence pipeline with progress, ETA, and checkpoints.",
+      "input": {
+        "project_id": "string",
+        "bucket": "string",
+        "graph_type": "string"
+      },
+      "output": {
+        "job_id": "string",
+        "result": "object"
+      }
+    },
+    {
+      "name": "list_trends",
+      "module": "M15",
+      "description": "List stored trend candidates with latest observations and scores.",
+      "input": {
+        "project_id": "string"
+      },
+      "output": {
+        "trends": "array"
+      }
+    },
+    {
+      "name": "get_trend_detail",
+      "module": "M15",
+      "description": "Get one trend candidate with observations, origins, and scores.",
+      "input": {
+        "project_id": "string",
+        "candidate_id": "string"
+      },
+      "output": {
+        "trend": "object"
+      }
+    },
+    {
+      "name": "generate_viral_radar_report",
+      "module": "M15",
+      "description": "Generate a viral radar report from computed M15 data.",
+      "input": {
+        "project_id": "string"
+      },
+      "output": {
+        "report_id": "string",
+        "markdown_preview": "string"
+      }
+    },
+    {
+      "name": "export_report",
+      "module": "M09",
+      "description": "Export a report as Markdown/JSON/CSV evidence.",
+      "input": {
+        "report_id": "string",
+        "format": "string"
+      },
+      "output": {
+        "report_id": "string",
+        "path": "string",
+        "format": "string"
+      }
+    }
+  ]
+}

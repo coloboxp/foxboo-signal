@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InsightExtractionResult",
+  "type": "object",
+  "required": [
+    "insights"
+  ],
+  "properties": {
+    "insights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "insight_type",
+          "text",
+          "evidence_item_ids",
+          "confidence"
+        ],
+        "properties": {
+          "insight_type": {
+            "enum": [
+              "pain_point",
+              "desire",
+              "objection",
+              "praise",
+              "missing_feature",
+              "purchase_trigger",
+              "competitor_claim",
+              "hook_pattern",
+              "trend",
+              "risk",
+              "creative_angle"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sentiment": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "claim_risk": {
+            "type": "string"
+          },
+          "proof_needed": {
+            "type": "string"
+          },
+          "evidence_item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "metadata": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

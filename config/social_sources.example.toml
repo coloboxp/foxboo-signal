@@ -1,0 +1,543 @@
+# Social source registry for M04 collectors and M10 MCP tools.
+# Official social APIs stay disabled until credentials, approval, rate limits,
+# progress tracking, and mocked tests are in place.
+
+[runtime]
+default_enabled = false
+default_timeout_seconds = 30
+default_max_results = 100
+default_rate_limit_per_minute = 30
+require_resumable_jobs = true
+require_progress_eta = true
+require_last_cursor = true
+store_failures = true
+
+[library_verification]
+checked_at = "2026-05-09"
+checked_with = ["Context7", "pip index versions"]
+notes = "Version floors are current as of checked_at. Re-run package checks before enabling real collectors."
+
+[priority]
+source_order = ["instagram", "tiktok", "facebook", "x", "youtube", "reddit", "google_trends"]
+notes = "The first four sources are the product priority. YouTube, Reddit, and Google Trends stay as fallback or enrichment sources."
+
+[mcp]
+enabled = true
+contract_file = "contracts/mcp_tools.json"
+collector_tools = [
+  "collect_youtube",
+  "collect_youtube_comments",
+  "collect_reddit",
+  "collect_google_trends",
+  "collect_tiktok_snapshot",
+  "collect_instagram_graph",
+  "collect_instagram_hashtag_media",
+  "collect_tiktok_research",
+  "collect_facebook_graph",
+  "collect_meta_content_library",
+  "collect_x_recent_search"
+]
+planned_collector_tools = []
+core_tools_ready = [
+  "create_project",
+  "list_projects",
+  "get_project",
+  "project_status",
+  "import_csv",
+  "import_json",
+  "import_markdown",
+  "import_url_list",
+  "normalize_project",
+  "dedupe_project",
+  "extract_insights",
+  "cluster_topics",
+  "build_social_graph",
+  "score_opportunities",
+  "generate_niche_report",
+  "export_report"
+]
+notes = "M10 validates tool paths and URLs, bounds work through app services, and never exposes raw secrets."
+
+[sources.instagram]
+enabled = false
+access = "approved_instagram_graph_api"
+auth_mode = "meta_app_and_graph_token"
+python_library = "facebook-business"
+python_import = "facebook_business"
+library_min_version = "25.0.1"
+verified_latest_version = "25.0.1"
+library_status = "official_meta_business_sdk"
+client_entrypoint = "facebook_business.api.FacebookAdsApi.init"
+api_surface = "FacebookAdsApi.init(app_id, app_secret, access_token); Instagram Graph API objects for approved business or creator accounts."
+package_group = "collectors"
+module = "M04"
+mcp_tools = ["collect_instagram_graph", "collect_instagram_hashtag_media"]
+planned_mcp_tools = []
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_INSTAGRAM_GRAPH",
+  "META_APP_ID",
+  "META_APP_SECRET",
+  "META_GRAPH_ACCESS_TOKEN",
+  "INSTAGRAM_BUSINESS_ACCOUNT_ID",
+  "INSTAGRAM_HASHTAG_IDS"
+]
+required_env_keys = ["META_APP_ID", "META_APP_SECRET", "META_GRAPH_ACCESS_TOKEN", "INSTAGRAM_BUSINESS_ACCOUNT_ID"]
+optional_env_keys = ["FOXBOO_SIGNAL_ENABLE_INSTAGRAM_GRAPH", "INSTAGRAM_HASHTAG_IDS"]
+credential_env_keys = ["META_APP_ID", "META_APP_SECRET", "META_GRAPH_ACCESS_TOKEN", "INSTAGRAM_BUSINESS_ACCOUNT_ID", "INSTAGRAM_HASHTAG_IDS"]
+live_feature_keys = ["FOXBOO_SIGNAL_ENABLE_INSTAGRAM_GRAPH"]
+default_parameters = {max_results = 25, content_type = "instagram_media"}
+allowed_inputs = ["business_account_id", "hashtag_ids", "query", "since", "until", "max_results"]
+blocked_inputs = ["personal_account_password", "login_cookie", "session_cookie", "browser_profile", "private_profile_url"]
+docs = "https://developers.facebook.com/docs/instagram-platform/"
+self_setup_doc = "docs/21_social_self_setup.md#instagram-priority-1"
+policy = "Use approved Instagram Graph API permissions only. Do not scrape Instagram or use private-session credentials."
+
+[sources.tiktok]
+enabled = false
+access = "manual_snapshot_or_research_api_when_approved"
+auth_mode = "manual_snapshot_or_research_client_credentials"
+python_library = "httpx"
+python_import = "httpx"
+library_min_version = "0.28.1"
+verified_latest_version = "0.28.1"
+library_status = "generic_http_client_for_approved_research_api_or_manual_snapshot"
+client_entrypoint = "httpx.Client"
+api_surface = "Manual snapshot import now; approved Research API HTTP endpoints only after access. TikTok Business API SDK is for ads and is not selected for organic research."
+package_group = "collectors"
+module = "M04"
+mcp_tools = ["collect_tiktok_snapshot", "collect_tiktok_research"]
+planned_mcp_tools = []
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_TIKTOK_SNAPSHOT_IMPORT",
+  "FOXBOO_SIGNAL_ENABLE_TIKTOK_RESEARCH",
+  "TIKTOK_SNAPSHOT_DIR",
+  "TIKTOK_RESEARCH_CLIENT_KEY",
+  "TIKTOK_RESEARCH_CLIENT_SECRET",
+  "TIKTOK_RESEARCH_DEFAULT_FIELDS",
+  "TIKTOK_RESEARCH_DEFAULT_MAX_COUNT",
+  "TIKTOK_RESEARCH_DEFAULT_REGION_CODES"
+]
+required_env_keys = ["TIKTOK_RESEARCH_CLIENT_KEY", "TIKTOK_RESEARCH_CLIENT_SECRET"]
+optional_env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_TIKTOK_SNAPSHOT_IMPORT",
+  "FOXBOO_SIGNAL_ENABLE_TIKTOK_RESEARCH",
+  "TIKTOK_SNAPSHOT_DIR",
+  "TIKTOK_RESEARCH_DEFAULT_FIELDS",
+  "TIKTOK_RESEARCH_DEFAULT_MAX_COUNT",
+  "TIKTOK_RESEARCH_DEFAULT_REGION_CODES"
+]
+credential_env_keys = ["TIKTOK_RESEARCH_CLIENT_KEY", "TIKTOK_RESEARCH_CLIENT_SECRET"]
+live_feature_keys = ["FOXBOO_SIGNAL_ENABLE_TIKTOK_RESEARCH"]
+default_parameters = {max_results = 50, region_codes = "US", mode = "manual_snapshot_first", fields = "id,create_time,username,region_code,video_description,like_count,comment_count,share_count,view_count,music_id,hashtag_names,effect_ids,playlist_id,voice_to_text,favorites_count,video_duration,video_mention_list"}
+allowed_inputs = [
+  "snapshot_path",
+  "snapshot_payload",
+  "snapshot_type",
+  "query",
+  "query_fields",
+  "query_operator",
+  "field_name",
+  "field_values",
+  "region_codes",
+  "start_date",
+  "end_date",
+  "max_count",
+  "cursor",
+  "search_id",
+  "is_random"
+]
+blocked_inputs = ["login_cookie", "device_id", "session_token", "captcha_solver", "browser_profile"]
+docs = "https://developers.tiktok.com/doc/research-api-get-started/"
+self_setup_doc = "docs/21_social_self_setup.md#tiktok-priority-2"
+policy = "Start with manual Creative Center snapshots. Use Research API only after approved access. Do not use unofficial scraping packages."
+resume_fields = ["cursor", "search_id", "has_more"]
+token_source = "client_access_token_from_tiktok_oauth_token_endpoint"
+
+[sources.facebook]
+enabled = false
+access = "approved_graph_api_page_access_content_library_guarded"
+auth_mode = "meta_app_and_graph_token"
+python_library = "facebook-business"
+python_import = "facebook_business"
+library_min_version = "25.0.1"
+verified_latest_version = "25.0.1"
+library_status = "official_meta_business_sdk"
+client_entrypoint = "facebook_business.api.FacebookAdsApi.init"
+api_surface = "FacebookAdsApi.init(app_id, app_secret, access_token); Graph API Page posts now. Meta Content Library needs a guarded endpoint adapter before live use."
+package_group = "collectors"
+module = "M04"
+mcp_tools = ["collect_facebook_graph"]
+guarded_mcp_tools = ["collect_meta_content_library"]
+planned_mcp_tools = []
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_FACEBOOK_GRAPH",
+  "FOXBOO_SIGNAL_ENABLE_META_CONTENT_LIBRARY",
+  "META_APP_ID",
+  "META_APP_SECRET",
+  "META_GRAPH_ACCESS_TOKEN",
+  "META_CONTENT_LIBRARY_ACCESS_TOKEN",
+  "FACEBOOK_PAGE_IDS"
+]
+required_env_keys = ["META_APP_ID", "META_APP_SECRET", "META_GRAPH_ACCESS_TOKEN", "FACEBOOK_PAGE_IDS"]
+optional_env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_FACEBOOK_GRAPH",
+  "FOXBOO_SIGNAL_ENABLE_META_CONTENT_LIBRARY",
+  "META_CONTENT_LIBRARY_ACCESS_TOKEN"
+]
+credential_env_keys = ["META_APP_ID", "META_APP_SECRET", "META_GRAPH_ACCESS_TOKEN", "META_CONTENT_LIBRARY_ACCESS_TOKEN", "FACEBOOK_PAGE_IDS"]
+live_feature_keys = ["FOXBOO_SIGNAL_ENABLE_FACEBOOK_GRAPH"]
+default_parameters = {max_results = 25, content_type = "facebook_post"}
+allowed_inputs = ["page_ids", "query", "date_range", "fields", "max_results"]
+blocked_inputs = ["personal_account_password", "login_cookie", "session_cookie", "browser_profile", "private_group_url"]
+docs = "https://developers.facebook.com/docs/graph-api/"
+self_setup_doc = "docs/21_social_self_setup.md#facebook-priority-3"
+policy = "Use approved Graph API and Page access now. Meta Content Library stays guarded until the endpoint adapter is implemented. Do not scrape Facebook pages or groups."
+
+[sources.x]
+enabled = false
+access = "official_api_when_approved"
+auth_mode = "bearer_token"
+python_library = "tweepy"
+python_import = "tweepy"
+library_min_version = "4.16.0"
+verified_latest_version = "4.16.0"
+library_status = "community_wrapper_for_official_api"
+client_entrypoint = "tweepy.Client"
+api_surface = "tweepy.Client(bearer_token, wait_on_rate_limit=True).search_recent_tweets(..., next_token=...)"
+package_group = "x"
+module = "future"
+mcp_tools = ["collect_x_recent_search"]
+planned_mcp_tools = []
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_X_API",
+  "X_BEARER_TOKEN",
+  "X_DEFAULT_QUERY",
+  "X_DEFAULT_MAX_RESULTS"
+]
+required_env_keys = ["X_BEARER_TOKEN"]
+optional_env_keys = ["FOXBOO_SIGNAL_ENABLE_X_API", "X_DEFAULT_QUERY", "X_DEFAULT_MAX_RESULTS"]
+credential_env_keys = ["X_BEARER_TOKEN"]
+live_feature_keys = ["FOXBOO_SIGNAL_ENABLE_X_API"]
+default_parameters = {max_results = 25, time_window = "recent_7_days"}
+allowed_inputs = ["query", "start_time", "end_time", "max_results", "next_token"]
+blocked_inputs = ["login_cookie", "session_cookie", "private_dm_access", "browser_profile"]
+docs = "https://docs.x.com/x-api/fundamentals/rate-limits"
+self_setup_doc = "docs/21_social_self_setup.md#twitterx-priority-4"
+policy = "Keep disabled for MVP. X API access can be paid or restricted, so manual import remains the fallback."
+
+[sources.youtube]
+enabled = false
+access = "official_api"
+auth_mode = "api_key"
+python_library = "google-api-python-client"
+python_import = "googleapiclient.discovery"
+library_min_version = "2.196.0"
+verified_latest_version = "2.196.0"
+library_status = "official_google_client"
+client_entrypoint = "googleapiclient.discovery.build"
+api_surface = "build('youtube', 'v3', developerKey=YOUTUBE_API_KEY)"
+package_group = "collectors"
+module = "M04"
+mcp_tools = ["collect_youtube", "collect_youtube_comments"]
+planned_mcp_tools = []
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_YOUTUBE",
+  "YOUTUBE_API_KEY",
+  "YOUTUBE_DEFAULT_REGION",
+  "YOUTUBE_DEFAULT_MAX_RESULTS",
+  "YOUTUBE_FETCH_COMMENTS"
+]
+required_env_keys = ["YOUTUBE_API_KEY"]
+optional_env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_YOUTUBE",
+  "YOUTUBE_DEFAULT_REGION",
+  "YOUTUBE_DEFAULT_MAX_RESULTS",
+  "YOUTUBE_FETCH_COMMENTS"
+]
+credential_env_keys = ["YOUTUBE_API_KEY"]
+live_feature_keys = ["FOXBOO_SIGNAL_ENABLE_YOUTUBE"]
+default_parameters = {max_results = 25, region_code = "US"}
+allowed_inputs = ["query", "video_id", "channel_id", "published_after", "region_code", "max_results"]
+blocked_inputs = ["login_cookie", "session_cookie", "browser_profile"]
+docs = "https://developers.google.com/youtube/v3/getting-started"
+self_setup_doc = "docs/21_social_self_setup.md#other-ready-sources"
+policy = "Use the official Data API and quota. Do not scrape YouTube pages."
+
+[sources.reddit]
+enabled = false
+access = "official_api"
+auth_mode = "client_credentials"
+python_library = "praw"
+python_import = "praw"
+library_min_version = "7.8.1"
+verified_latest_version = "7.8.1"
+library_status = "community_wrapper_for_official_api"
+client_entrypoint = "praw.Reddit"
+api_surface = "praw.Reddit(client_id, client_secret, user_agent).subreddit(...).search(...)"
+package_group = "collectors"
+module = "M04"
+mcp_tools = ["collect_reddit"]
+planned_mcp_tools = []
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_REDDIT",
+  "REDDIT_CLIENT_ID",
+  "REDDIT_CLIENT_SECRET",
+  "REDDIT_USER_AGENT",
+  "REDDIT_DEFAULT_SUBREDDITS",
+  "REDDIT_DEFAULT_TIME_WINDOW",
+  "REDDIT_FETCH_COMMENTS"
+]
+required_env_keys = ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET", "REDDIT_USER_AGENT"]
+optional_env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_REDDIT",
+  "REDDIT_DEFAULT_SUBREDDITS",
+  "REDDIT_DEFAULT_TIME_WINDOW",
+  "REDDIT_FETCH_COMMENTS"
+]
+credential_env_keys = ["REDDIT_CLIENT_ID", "REDDIT_CLIENT_SECRET", "REDDIT_USER_AGENT"]
+live_feature_keys = ["FOXBOO_SIGNAL_ENABLE_REDDIT"]
+default_parameters = {max_results = 25, time_window = "month", subreddits = "all"}
+allowed_inputs = ["query", "subreddits", "time_window", "sort", "max_results", "include_comments"]
+blocked_inputs = ["username", "password", "session_cookie"]
+docs = "https://www.reddit.com/dev/api/"
+self_setup_doc = "docs/21_social_self_setup.md#other-ready-sources"
+policy = "Use read-only API access for public posts and comments. Respect rate limits and private data boundaries."
+
+[sources.google_trends]
+enabled = false
+access = "unofficial_or_manual_export"
+auth_mode = "no_secret_best_effort"
+python_library = "pytrends"
+python_import = "pytrends.request"
+library_min_version = "4.9.2"
+verified_latest_version = "4.9.2"
+library_status = "unofficial_best_effort"
+client_entrypoint = "pytrends.request.TrendReq"
+api_surface = "TrendReq(...).build_payload(...); interest_over_time()"
+package_group = "collectors"
+module = "M04"
+mcp_tools = ["collect_google_trends"]
+planned_mcp_tools = []
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_GOOGLE_TRENDS",
+  "GOOGLE_TRENDS_HL",
+  "GOOGLE_TRENDS_TZ",
+  "GOOGLE_TRENDS_GEO",
+  "GOOGLE_TRENDS_TIMEFRAME",
+  "GOOGLE_TRENDS_PROPERTY"
+]
+required_env_keys = []
+optional_env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_GOOGLE_TRENDS",
+  "GOOGLE_TRENDS_HL",
+  "GOOGLE_TRENDS_TZ",
+  "GOOGLE_TRENDS_GEO",
+  "GOOGLE_TRENDS_TIMEFRAME",
+  "GOOGLE_TRENDS_PROPERTY"
+]
+credential_env_keys = []
+live_feature_keys = ["FOXBOO_SIGNAL_ENABLE_GOOGLE_TRENDS"]
+default_parameters = {max_results = 30, geo = "US", timeframe = "today 3-m"}
+allowed_inputs = ["keywords", "geo", "timeframe", "category", "property", "csv_path"]
+blocked_inputs = ["google_account_cookie", "browser_profile"]
+docs = "https://support.google.com/trends/answer/4365538"
+self_setup_doc = "docs/21_social_self_setup.md#other-ready-sources"
+policy = "Prefer manual CSV export when pytrends is blocked or unstable."
+
+[providers.brandwatch]
+enabled = false
+access = "paid_provider_api"
+python_library = "httpx"
+feature_key = "FOXBOO_SIGNAL_ENABLE_PROVIDER_BRANDWATCH"
+base_url_key = "BRANDWATCH_API_BASE_URL"
+token_key = "BRANDWATCH_ACCESS_TOKEN"
+endpoint_key = "BRANDWATCH_SEARCH_ENDPOINT"
+method_key = "BRANDWATCH_SEARCH_METHOD"
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_PROVIDER_BRANDWATCH",
+  "BRANDWATCH_API_BASE_URL",
+  "BRANDWATCH_ACCESS_TOKEN",
+  "BRANDWATCH_SEARCH_ENDPOINT",
+  "BRANDWATCH_SEARCH_METHOD",
+  "BRANDWATCH_PROJECT_ID",
+  "BRANDWATCH_QUERY_ID",
+  "BRANDWATCH_QUERY_GROUP_ID",
+  "BRANDWATCH_DEFAULT_WINDOW_DAYS",
+  "BRANDWATCH_DEFAULT_PAGE",
+  "BRANDWATCH_ORDER_BY",
+  "BRANDWATCH_ORDER_DIRECTION"
+]
+required_env_keys = ["BRANDWATCH_PROJECT_ID"]
+optional_env_keys = [
+  "BRANDWATCH_QUERY_ID",
+  "BRANDWATCH_QUERY_GROUP_ID",
+  "BRANDWATCH_DEFAULT_WINDOW_DAYS",
+  "BRANDWATCH_DEFAULT_PAGE",
+  "BRANDWATCH_ORDER_BY",
+  "BRANDWATCH_ORDER_DIRECTION"
+]
+credential_env_keys = ["BRANDWATCH_ACCESS_TOKEN"]
+path_params = {project_id = "BRANDWATCH_PROJECT_ID"}
+default_base_url = "https://api.brandwatch.com"
+endpoint_template = "/projects/{project_id}/data/mentions"
+default_method = "GET"
+mcp_tools = ["list_provider_adapters", "collect_provider_signals"]
+docs = "https://developers.brandwatch.com/docs/retrieving-mentions"
+policy = "Use Consumer Research mentions endpoint with project id and query id/query group id. Do not pass tokens through MCP."
+
+[providers.talkwalker]
+enabled = false
+access = "paid_provider_api"
+python_library = "httpx"
+feature_key = "FOXBOO_SIGNAL_ENABLE_PROVIDER_TALKWALKER"
+base_url_key = "TALKWALKER_API_BASE_URL"
+token_key = "TALKWALKER_ACCESS_TOKEN"
+endpoint_key = "TALKWALKER_SEARCH_ENDPOINT"
+method_key = "TALKWALKER_SEARCH_METHOD"
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_PROVIDER_TALKWALKER",
+  "TALKWALKER_API_BASE_URL",
+  "TALKWALKER_ACCESS_TOKEN",
+  "TALKWALKER_SEARCH_ENDPOINT",
+  "TALKWALKER_SEARCH_METHOD",
+  "TALKWALKER_PROJECT_ID",
+  "TALKWALKER_TOPIC_ID",
+  "TALKWALKER_FILTER_ID",
+  "TALKWALKER_CHANNEL_ID",
+  "TALKWALKER_PANEL_ID",
+  "TALKWALKER_DATASET_ID",
+  "TALKWALKER_TIME_RANGE",
+  "TALKWALKER_TIMEZONE",
+  "TALKWALKER_SORT_BY",
+  "TALKWALKER_SORT_ORDER",
+  "TALKWALKER_HIGHLIGHT"
+]
+optional_env_keys = [
+  "TALKWALKER_PROJECT_ID",
+  "TALKWALKER_TOPIC_ID",
+  "TALKWALKER_FILTER_ID",
+  "TALKWALKER_CHANNEL_ID",
+  "TALKWALKER_PANEL_ID",
+  "TALKWALKER_DATASET_ID",
+  "TALKWALKER_TIME_RANGE",
+  "TALKWALKER_TIMEZONE",
+  "TALKWALKER_SORT_BY",
+  "TALKWALKER_SORT_ORDER",
+  "TALKWALKER_HIGHLIGHT"
+]
+credential_env_keys = ["TALKWALKER_ACCESS_TOKEN"]
+path_params = {project_id = "TALKWALKER_PROJECT_ID"}
+default_base_url = "https://api.talkwalker.com"
+endpoint_template = "/api/v1/search/results"
+default_method = "GET"
+token_placement = "query_access_token"
+mcp_tools = ["list_provider_adapters", "collect_provider_signals"]
+docs = "https://developer.talkwalker.com/api/search-api/retrieve-documents-from-global-index"
+policy = "Use Advanced Search API with q, hpp, offset, sort_by, and access_token. Project endpoint is used when project id is set."
+
+[providers.meltwater]
+enabled = false
+access = "paid_provider_api"
+python_library = "httpx"
+feature_key = "FOXBOO_SIGNAL_ENABLE_PROVIDER_MELTWATER"
+base_url_key = "MELTWATER_API_BASE_URL"
+token_key = "MELTWATER_ACCESS_TOKEN"
+endpoint_key = "MELTWATER_SEARCH_ENDPOINT"
+method_key = "MELTWATER_SEARCH_METHOD"
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_PROVIDER_MELTWATER",
+  "MELTWATER_API_BASE_URL",
+  "MELTWATER_ACCESS_TOKEN",
+  "MELTWATER_SEARCH_ENDPOINT",
+  "MELTWATER_SEARCH_METHOD",
+  "MELTWATER_SAVED_SEARCH_ID",
+  "MELTWATER_DEFAULT_WINDOW_DAYS",
+  "MELTWATER_DEFAULT_PAGE",
+  "MELTWATER_TIMEZONE",
+  "MELTWATER_TEMPLATE",
+  "MELTWATER_SORT_BY",
+  "MELTWATER_SORT_ORDER",
+  "MELTWATER_SOURCES",
+  "MELTWATER_LANGUAGES",
+  "MELTWATER_COUNTRIES",
+  "MELTWATER_SENTIMENTS",
+  "MELTWATER_KEYWORDS",
+  "MELTWATER_FILTER_SET_ID"
+]
+required_env_keys = ["MELTWATER_SAVED_SEARCH_ID"]
+optional_env_keys = [
+  "MELTWATER_DEFAULT_WINDOW_DAYS",
+  "MELTWATER_DEFAULT_PAGE",
+  "MELTWATER_TIMEZONE",
+  "MELTWATER_TEMPLATE",
+  "MELTWATER_SORT_BY",
+  "MELTWATER_SORT_ORDER",
+  "MELTWATER_SOURCES",
+  "MELTWATER_LANGUAGES",
+  "MELTWATER_COUNTRIES",
+  "MELTWATER_SENTIMENTS",
+  "MELTWATER_KEYWORDS",
+  "MELTWATER_FILTER_SET_ID"
+]
+credential_env_keys = ["MELTWATER_ACCESS_TOKEN"]
+path_params = {saved_search_id = "MELTWATER_SAVED_SEARCH_ID"}
+default_base_url = "https://api.meltwater.com"
+endpoint_template = "/v3/search/{saved_search_id}"
+default_method = "POST"
+token_placement = "apikey_header"
+mcp_tools = ["list_provider_adapters", "collect_provider_signals"]
+docs = "https://developer.meltwater.com/docs/meltwater-api/listening/searching-mentions/"
+policy = "Use Listening Search Mentions for small result sets and Export API for bulk. Large exports should remain job-backed and cursor-tracked."
+
+[providers.sprinklr]
+enabled = false
+access = "paid_provider_api_tenant_contract_required"
+python_library = "httpx"
+feature_key = "FOXBOO_SIGNAL_ENABLE_PROVIDER_SPRINKLR"
+base_url_key = "SPRINKLR_API_BASE_URL"
+token_key = "SPRINKLR_ACCESS_TOKEN"
+endpoint_key = "SPRINKLR_SEARCH_ENDPOINT"
+method_key = "SPRINKLR_SEARCH_METHOD"
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_PROVIDER_SPRINKLR",
+  "SPRINKLR_API_BASE_URL",
+  "SPRINKLR_ACCESS_TOKEN",
+  "SPRINKLR_SEARCH_ENDPOINT",
+  "SPRINKLR_SEARCH_METHOD",
+  "SPRINKLR_ENVIRONMENT",
+  "SPRINKLR_TOPIC_ID",
+  "SPRINKLR_REPORT_ID"
+]
+optional_env_keys = ["SPRINKLR_ENVIRONMENT", "SPRINKLR_TOPIC_ID", "SPRINKLR_REPORT_ID"]
+credential_env_keys = ["SPRINKLR_ACCESS_TOKEN"]
+path_params = {env = "SPRINKLR_ENVIRONMENT", topic_id = "SPRINKLR_TOPIC_ID", report_id = "SPRINKLR_REPORT_ID"}
+requires_public_contract_endpoint = true
+mcp_tools = ["list_provider_adapters", "collect_provider_signals"]
+docs = "https://www.sprinklr.com/help/articles/platform-modules/the-sprinklr-apis/633c5c2359534970b26f96ae/"
+policy = "Use only approved OAuth/API access and the tenant-specific listening endpoint from the contract. Adapter readiness is blocked until SPRINKLR_SEARCH_ENDPOINT is configured."
+
+[providers.brand24]
+enabled = false
+access = "paid_provider_api_or_oauth_mcp_contract_required"
+python_library = "httpx"
+feature_key = "FOXBOO_SIGNAL_ENABLE_PROVIDER_BRAND24"
+base_url_key = "BRAND24_API_BASE_URL"
+token_key = "BRAND24_ACCESS_TOKEN"
+endpoint_key = "BRAND24_SEARCH_ENDPOINT"
+method_key = "BRAND24_SEARCH_METHOD"
+env_keys = [
+  "FOXBOO_SIGNAL_ENABLE_PROVIDER_BRAND24",
+  "BRAND24_API_BASE_URL",
+  "BRAND24_ACCESS_TOKEN",
+  "BRAND24_SEARCH_ENDPOINT",
+  "BRAND24_SEARCH_METHOD",
+  "BRAND24_PROJECT_ID",
+  "BRAND24_QUERY_ID"
+]
+optional_env_keys = ["BRAND24_PROJECT_ID", "BRAND24_QUERY_ID"]
+credential_env_keys = ["BRAND24_ACCESS_TOKEN"]
+path_params = {project_id = "BRAND24_PROJECT_ID", query_id = "BRAND24_QUERY_ID"}
+requires_public_contract_endpoint = true
+mcp_tools = ["list_provider_adapters", "collect_provider_signals"]
+docs = "https://brand24.com/what-is-brand24/"
+policy = "Use the vendor API contract or OAuth MCP path. Adapter readiness is blocked until BRAND24_SEARCH_ENDPOINT is configured."

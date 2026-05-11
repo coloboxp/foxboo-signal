@@ -1,0 +1,5 @@
+{
+  "primary_label": "#pocketespresso",
+  "minimum_mentions": 3,
+  "expected_origin_type": "earliest_observed"
+}

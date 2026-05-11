@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FoxBoo SignalReport",
+  "type": "object",
+  "required": [
+    "report_type",
+    "project_id",
+    "title",
+    "sections",
+    "evidence",
+    "risks",
+    "caveats"
+  ],
+  "properties": {
+    "report_type": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "sections": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "opportunities": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "insight_id",
+          "claim_risk",
+          "proof_needed",
+          "evidence_item_ids"
+        ],
+        "properties": {
+          "insight_id": {
+            "type": "string"
+          },
+          "claim_risk": {
+            "type": "string"
+          },
+          "proof_needed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_item_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "creative_outputs": {
+      "type": "object"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "caveats": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "required_labels": ["#pocketespresso", "#travelcoffee", "snd_foam"],
+  "primary_label": "#pocketespresso",
+  "minimum_primary_evidence": 3
+}

@@ -1,0 +1,10 @@
+[settings]
+home = "~/.foxboo-signal"
+llm_provider = "omlx_openai"
+omlx_openai_base_url = "http://localhost:8000/v1"
+omlx_anthropic_base_url = "http://localhost:8000"
+omlx_model = "your-local-mlx-model"
+http_timeout_seconds = 30
+json_repair_attempts = 1
+log_level = "INFO"
+allow_remote_llm = false

@@ -1,0 +1,4 @@
+id,title,text,rating,url,platform,content_type,published_at,author
+1,Good but battery weak,"I like the design but the battery dies too fast on trips.",3,https://example.com/review/1,example,review,2026-01-01,user1
+2,Wish it was quieter,"Works okay, but it is loud and wakes people up.",2,https://example.com/review/2,example,review,2026-01-02,user2
+3,Perfect for travel,"Small enough for my bag and easy to clean.",5,https://example.com/review/3,example,review,2026-01-03,user3

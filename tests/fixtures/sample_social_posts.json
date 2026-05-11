@@ -1,0 +1,25 @@
+[
+  {
+    "id": "p1",
+    "text": "Anyone else tired of portable espresso makers leaking?",
+    "platform": "reddit",
+    "content_type": "post",
+    "url": "https://example.com/p1",
+    "author": "a1",
+    "hashtags": [
+      "coffee",
+      "travel"
+    ]
+  },
+  {
+    "id": "p2",
+    "text": "This travel espresso hack is everywhere now",
+    "platform": "youtube",
+    "content_type": "comment",
+    "url": "https://example.com/p2",
+    "author": "a2",
+    "hashtags": [
+      "coffeehack"
+    ]
+  }
+]
